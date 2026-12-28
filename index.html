@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>ChatGPT Plus — Access Pass</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --card: rgba(17, 21, 30, 0.88);
+      --card-solid: #11151e;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.075);
+      --border: rgba(218, 189, 132, 0.18);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --gold: #e6c78c;
+      --gold-dim: #b89b66;
+      --gold-soft: rgba(230, 199, 140, 0.12);
+      --emerald: #4fd1a5;
+      --text: #f5f2eb;
+      --muted: #989aa5;
+      --danger: #f08a7c;
+      --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 32px;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse 70% 55% at 18% 12%, rgba(230, 199, 140, 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 85% 88%, rgba(79, 209, 165, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 70% at 50% 50%, #101520 0%, #07090d 100%);
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255,255,255,0.9) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .pass {
+      background: linear-gradient(165deg, rgba(22, 27, 38, 0.94) 0%, rgba(12, 15, 22, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 22px 22px;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.58),
+        0 1px 0 rgba(255, 240, 205, 0.12) inset;
+      backdrop-filter: blur(22px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pass::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 22px; right: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(230, 199, 140, 0.55), transparent);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-ring {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(230, 199, 140, 0.16), rgba(79, 209, 165, 0.08));
+      border: 1px solid rgba(230, 199, 140, 0.28);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .logo-ring svg { width: 24px; height: 24px; }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(79, 209, 165, 0.10);
+      border: 1px solid rgba(79, 209, 165, 0.26);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* Live 2FA Hero */
+    .totp-panel {
+      background: linear-gradient(145deg, rgba(230, 199, 140, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(230, 199, 140, 0.26);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      margin-bottom: 16px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .totp-panel:hover {
+      border-color: rgba(230, 199, 140, 0.45);
+      background: linear-gradient(145deg, rgba(230, 199, 140, 0.11) 0%, rgba(255, 255, 255, 0.03) 100%);
+    }
+
+    .totp-panel:active { transform: scale(0.99); }
+
+    .totp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .totp-top .label { color: var(--gold); }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .timer-ring {
+      width: 20px;
+      height: 20px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-ring circle { fill: none; stroke-width: 2.4; }
+    .timer-ring .track { stroke: rgba(255, 255, 255, 0.12); }
+    .timer-ring .prog {
+      stroke: var(--gold);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+    }
+
+    .timer-wrap.urgent .timer-ring .prog { stroke: var(--danger); }
+    .timer-wrap.urgent { color: var(--danger); }
+
+    .totp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .totp-code {
+      font-family: var(--mono);
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #fffaf0;
+      line-height: 1;
+      text-shadow: 0 2px 18px rgba(230, 199, 140, 0.2);
+      user-select: all;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .totp-code.flash { opacity: 0.35; transform: translateY(-2px); }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(230, 199, 140, 0.34);
+      background: rgba(230, 199, 140, 0.14);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .copy-pill:hover {
+      background: rgba(230, 199, 140, 0.22);
+      border-color: rgba(230, 199, 140, 0.55);
+    }
+
+    .progress-bar {
+      margin-top: 14px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+
+    .progress-fill.urgent {
+      background: linear-gradient(90deg, #d6685b, var(--danger));
+    }
+
+    /* Fields */
+    .fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 12px 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .field:hover {
+      border-color: rgba(230, 199, 140, 0.24);
+      background: var(--surface-hover);
+    }
+
+    .field-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .field-value {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: var(--text);
+      margin-top: 4px;
+      word-break: break-all;
+      line-height: 1.35;
+      user-select: all;
+    }
+
+    .field-value.secret-dim {
+      font-size: 11.5px;
+      color: #c9c7c2;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--gold);
+      border-color: rgba(230, 199, 140, 0.35);
+      background: var(--gold-soft);
+    }
+
+    .icon-btn.copied {
+      color: var(--emerald);
+      border-color: rgba(79, 209, 165, 0.45);
+      background: rgba(79, 209, 165, 0.12);
+    }
+
+    .icon-btn svg { width: 16px; height: 16px; }
+
+    /* Footer CTA */
+    .cta {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #14120c;
+      background: linear-gradient(135deg, #f2dbb0 0%, #d8b574 100%);
+      box-shadow: 0 8px 26px rgba(216, 181, 116, 0.22);
+      transition: transform 0.14s ease, filter 0.16s ease;
+    }
+
+    .cta:hover { filter: brightness(1.05); }
+    .cta:active { transform: scale(0.99); }
+
+    .secret-toggle {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(152, 154, 165, 0.35);
+    }
+
+    .link-btn:hover { color: var(--gold); }
+
+    .hidden { display: none !important; }
+
+    .foot-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      color: rgba(152, 154, 165, 0.65);
+      line-height: 1.45;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 14px 4px 6px;
+    }
+
+    .empty h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .empty p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(20, 25, 34, 0.96);
+      border: 1px solid rgba(79, 209, 165, 0.38);
+      color: var(--emerald);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <main class="wrap">
+    <section class="pass">
+      <header class="header">
+        <div class="brand">
+          <div class="logo-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient id="gGold" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f6e4bc"/>
+                  <stop offset="55%" stop-color="#d8b574"/>
+                  <stop offset="100%" stop-color="#4fd1a5"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 3.2c1.9-1.2 4.5-.6 5.7 1.3.4.6.6 1.3.7 2 2 .3 3.6 2 3.6 4.1 0 1.3-.6 2.5-1.6 3.3.3 2.1-.8 4.2-2.8 5.1-.7.3-1.5.4-2.3.3-1.1 1.7-3.3 2.4-5.2 1.6-1.2-.5-2.1-1.5-2.6-2.7-2.1-.1-3.9-1.7-4.1-3.8-.1-.8.1-1.6.4-2.3-1.3-1.6-1.2-3.9.2-5.4.9-1 2.2-1.5 3.5-1.5.7-1.9 2.6-3.1 4.5-2Z" stroke="url(#gGold)" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M12 8.2v7.6M8.2 12h7.6" stroke="url(#gGold)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">ChatGPT Plus</div>
+            <div class="brand-sub">Gift Access Pass</div>
+          </div>
+        </div>
+        <div class="badge"><span class="badge-dot"></span>Live 2FA</div>
+      </header>
+
+      <div id="passView">
+        <!-- Live 2FA -->
+        <div class="totp-panel" id="totpCard" role="button" tabindex="0" aria-label="Скопировать 2FA код">
+          <div class="totp-top">
+            <span class="label">Код 2FA · обновляется сам</span>
+            <div class="timer-wrap" id="timerWrap">
+              <svg class="timer-ring" viewBox="0 0 24 24">
+                <circle class="track" cx="12" cy="12" r="9.5"></circle>
+                <circle class="prog" id="ringProg" cx="12" cy="12" r="9.5" stroke-dasharray="59.69" stroke-dashoffset="0"></circle>
+              </svg>
+              <span id="timerText">30s</span>
+            </div>
+          </div>
+          <div class="totp-row">
+            <div class="totp-code" id="totpCode">——— ———</div>
+            <button class="copy-pill" id="copyTotpBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Копия</span>
+            </button>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="barFill"></div></div>
+        </div>
+
+        <!-- Email & Password -->
+        <div class="fields">
+          <div class="field">
+            <div class="field-info">
+              <div class="label">Почта (Email)</div>
+              <div class="field-value" id="emailVal">—</div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" id="copyEmailBtn" type="button" title="Скопировать почту">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-info">
+              <div class="label">Пароль</div>
+              <div class="field-value" id="passVal">••••••••••••</div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" id="togglePassBtn" type="button" title="Показать / скрыть пароль">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="icon-btn" id="copyPassBtn" type="button" title="Скопировать пароль">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field hidden" id="secretField">
+            <div class="field-info">
+              <div class="label">2FA-ключ (Base32)</div>
+              <div class="field-value secret-dim" id="secretVal">—</div>
+            </div>
+            <div class="actions">
+              <button class="icon-btn" id="copySecretBtn" type="button" title="Скопировать 2FA-ключ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a class="cta" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">
+          Открыть ChatGPT
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+        </a>
+
+        <div class="secret-toggle">
+          <button class="link-btn" id="toggleSecretBtn" type="button">Показать резервный 2FA-ключ</button>
+        </div>
+
+        <p class="foot-note">Данные хранятся только в вашей QR-ссылке и не отправляются на сервер. Код 2FA считается локально на устройстве.</p>
+      </div>
+
+      <div id="emptyView" class="empty hidden">
+        <h2>Отсканируйте QR-код с карточки</h2>
+        <p>Эта страница открывает данные доступа и живой 2FA-код прямо из ссылки после символа <code>#</code>. Никакие пароли не хранятся на сервере.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    (function () {
+      const CIRC = 2 * Math.PI * 9.5;
+      let state = { e: "", p: "", s: "" };
+      let currentCode = "";
+      let lastStep = -1;
+      let passVisible = true;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      }
+
+      async function copyText(text, label, btn) {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        showToast(label + " скопирован" + (label === "Почта" ? "а" : ""));
+        if (btn) {
+          btn.classList.add("copied");
+          setTimeout(() => btn.classList.remove("copied"), 1100);
+        }
+      }
+
+      function decodeHash() {
+        const raw = window.location.hash.replace(/^#/, "").trim();
+        if (!raw) return null;
+        try {
+          const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+          const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+          const bin = atob(b64 + pad);
+          const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+          const json = new TextDecoder().decode(bytes);
+          const obj = JSON.parse(json);
+          if (!obj.e && !obj.s) return null;
+          return obj;
+        } catch {
+          return null;
+        }
+      }
+
+      function base32ToBytes(str) {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        const clean = str.toUpperCase().replace(/[^A-Z2-7]/g, "");
+        let bits = 0, value = 0;
+        const out = [];
+        for (let i = 0; i < clean.length; i++) {
+          const idx = alphabet.indexOf(clean[i]);
+          if (idx === -1) continue;
+          value = (value << 5) | idx;
+          bits += 5;
+          if (bits >= 8) {
+            out.push((value >>> (bits - 8)) & 0xff);
+            bits -= 8;
+          }
+        }
+        return new Uint8Array(out);
+      }
+
+      async function generateTOTP(secret, step) {
+        const keyBytes = base32ToBytes(secret);
+        const key = await crypto.subtle.importKey(
+          "raw",
+          keyBytes,
+          { name: "HMAC", hash: "SHA-1" },
+          false,
+          ["sign"]
+        );
+        const counter = new Uint8Array(8);
+        let c = step;
+        for (let i = 7; i >= 0; i--) {
+          counter[i] = c & 0xff;
+          c = Math.floor(c / 256);
+        }
+        const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, counter));
+        const offset = sig[sig.length - 1] & 0x0f;
+        const bin =
+          ((sig[offset] & 0x7f) << 24) |
+          ((sig[offset + 1] & 0xff) << 16) |
+          ((sig[offset + 2] & 0xff) << 8) |
+          (sig[offset + 3] & 0xff);
+        return String(bin % 1000000).padStart(6, "0");
+      }
+
+      function formatCode(code) {
+        return code.slice(0, 3) + " " + code.slice(3);
+      }
+
+      async function tick() {
+        if (!state.s) return;
+        const now = Date.now() / 1000;
+        const step = Math.floor(now / 30);
+        const rem = 30 - (now % 30);
+        const frac = rem / 30;
+        const urgent = rem <= 6;
+
+        $("timerText").textContent = Math.ceil(rem) + "s";
+        $("timerWrap").classList.toggle("urgent", urgent);
+        $("barFill").classList.toggle("urgent", urgent);
+        $("barFill").style.width = (frac * 100).toFixed(2) + "%";
+        $("ringProg").style.strokeDashoffset = ((1 - frac) * CIRC).toFixed(2);
+
+        if (step !== lastStep) {
+          lastStep = step;
+          const codeEl = $("totpCode");
+          codeEl.classList.add("flash");
+          try {
+            currentCode = await generateTOTP(state.s, step);
+            codeEl.textContent = formatCode(currentCode);
+          } catch {
+            codeEl.textContent = "ERROR";
+          }
+          setTimeout(() => codeEl.classList.remove("flash"), 160);
+        }
+      }
+
+      function render() {
+        const data = decodeHash();
+        if (!data) {
+          $("passView").classList.add("hidden");
+          $("emptyView").classList.remove("hidden");
+          return;
+        }
+        state = { e: data.e || "", p: data.p || "", s: data.s || "" };
+        $("emailVal").textContent = state.e || "—";
+        $("passVal").textContent = state.p || "—";
+        $("secretVal").textContent = state.s || "—";
+        passVisible = true;
+        tick();
+        setInterval(tick, 200);
+      }
+
+      $("totpCard").addEventListener("click", (e) => {
+        if (e.target.closest("#copyTotpBtn")) return;
+        copyText(currentCode, "Код 2FA");
+      });
+      $("copyTotpBtn").addEventListener("click", () => copyText(currentCode, "Код 2FA"));
+      $("copyEmailBtn").addEventListener("click", () => copyText(state.e, "Почта", $("copyEmailBtn")));
+      $("copyPassBtn").addEventListener("click", () => copyText(state.p, "Пароль", $("copyPassBtn")));
+      $("copySecretBtn").addEventListener("click", () => copyText(state.s, "2FA-ключ", $("copySecretBtn")));
+
+      $("togglePassBtn").addEventListener("click", () => {
+        passVisible = !passVisible;
+        $("passVal").textContent = passVisible ? (state.p || "—") : "•".repeat(Math.min(Math.max(state.p.length, 8), 16));
+      });
+
+      $("toggleSecretBtn").addEventListener("click", () => {
+        const el = $("secretField");
+        const hidden = el.classList.toggle("hidden");
+        $("toggleSecretBtn").textContent = hidden ? "Показать резервный 2FA-ключ" : "Скрыть резервный 2FA-ключ";
+      });
+
+      window.addEventListener("hashchange", () => {
+        lastStep = -1;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
